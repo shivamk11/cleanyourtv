@@ -1,0 +1,141 @@
+name: Release APKs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'launcher/**'
+      - 'launcher-kara/**'
+      - 'launcher-mantis/**'
+      - '.github/workflows/release.yml'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Launcher APKs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for meaningful launcher changes since last release
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LAST_TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""' 2>/dev/null || true)
+          echo "last_tag=$LAST_TAG"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "$LAST_TAG" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --quiet "$LAST_TAG"..HEAD -- launcher/ launcher-kara/ launcher-mantis/; then
+            echo "No changes in launcher/, launcher-kara/, or launcher-mantis/ since $LAST_TAG — skipping release."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Launcher changes detected since $LAST_TAG."
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.check.outputs.should_release == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        if: steps.check.outputs.should_release == 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-34 build-tools;34.0.0
+
+      - name: Set up Gradle
+        if: steps.check.outputs.should_release == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore optional debug keystore (for consistent in-place updates)
+        if: steps.check.outputs.should_release == 'true'
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Restored DEBUG_KEYSTORE_B64 to ~/.android/debug.keystore"
+          else
+            echo "DEBUG_KEYSTORE_B64 secret not set; using runner default debug.keystore"
+          fi
+
+      - name: Test & build launcher (Android TV / Jio STB)
+        if: steps.check.outputs.should_release == 'true'
+        working-directory: launcher
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: Test & build launcher-kara (Fire OS 7)
+        if: steps.check.outputs.should_release == 'true'
+        working-directory: launcher-kara
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: Test & build launcher-mantis (Fire OS 6)
+        if: steps.check.outputs.should_release == 'true'
+        working-directory: launcher-mantis
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: Prepare release metadata and APK artifacts
+        if: steps.check.outputs.should_release == 'true'
+        id: meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(sed -n "s/.*versionName[[:space:]]*'\([^']*\)'.*/\1/p" launcher/app/build.gradle | head -n 1)
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          TAG="v${VER}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            TAG="v${VER}-${SHORT_SHA}"
+          fi
+          mkdir -p dist
+          cp launcher/app/build/outputs/apk/release/app-release.apk "dist/CleanYourTV-v${VER}.apk"
+          cp launcher-kara/app/build/outputs/apk/release/app-release.apk "dist/CleanYourTV-Kara-FireOS7.apk"
+          cp launcher-mantis/app/build/outputs/apk/release/app-release.apk "dist/CleanYourTV-Mantis-FireOS6.apk"
+
+          LAST_TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""' 2>/dev/null || true)
+          {
+            echo "Automated release from \`main\` (\`${SHORT_SHA}\`)."
+            echo ""
+            echo "### Assets"
+            echo "- \`CleanYourTV-v${VER}.apk\` — Standard Android TV / Google TV / Jio STB"
+            echo "- \`CleanYourTV-Kara-FireOS7.apk\` — Fire TV Stick 4K Max / Fire OS 7"
+            echo "- \`CleanYourTV-Mantis-FireOS6.apk\` — Fire TV Stick 4K / Fire OS 6"
+            if [ -n "$LAST_TAG" ]; then
+              echo ""
+              echo "### Launcher changes since \`${LAST_TAG}\`"
+              git log --no-merges --oneline "${LAST_TAG}..HEAD" -- launcher/ launcher-kara/ launcher-mantis/ | head -n 30
+            fi
+          } > dist/notes.md
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: steps.check.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.meta.outputs.tag }}" \
+            dist/*.apk \
+            --title "CleanYourTV ${{ steps.meta.outputs.tag }}" \
+            --notes-file dist/notes.md \
+            --target main

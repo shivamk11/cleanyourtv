@@ -23,12 +23,18 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    outputs:
+      launcher_changed: ${{ steps.launcher_check.outputs.launcher_changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Record pre-sync SHA
+        id: pre
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -73,3 +79,19 @@ jobs:
             git commit -m "chore(sync): automated upstream CleanYourTV synchronization"
           fi
           git push origin main
+
+      - name: Check for meaningful launcher changes
+        id: launcher_check
+        if: steps.git_status.outputs.has_changes == 'true' && (github.event.inputs.push_changes == 'true' || github.event_name == 'schedule')
+        run: |
+          if git diff --quiet "${{ steps.pre.outputs.sha }}"..HEAD -- launcher/ launcher-kara/ launcher-mantis/; then
+            echo "launcher_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "launcher_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: sync
+    if: needs.sync.outputs.launcher_changed == 'true'
+    uses: ./.github/workflows/release.yml
+    secrets: inherit
