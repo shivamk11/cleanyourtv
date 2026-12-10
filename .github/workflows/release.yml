@@ -1,13 +1,6 @@
 name: Release APKs
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'launcher/**'
-      - 'launcher-kara/**'
-      - 'launcher-mantis/**'
-      - '.github/workflows/release.yml'
   workflow_call:
   workflow_dispatch:
 
@@ -24,16 +17,26 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check for meaningful launcher changes since last release
+      - name: Check for meaningful launcher changes and 20h cooldown
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           LAST_TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""' 2>/dev/null || true)
-          echo "last_tag=$LAST_TAG"
+          LAST_AT=$(gh release list --limit 1 --json publishedAt --jq '.[0].publishedAt // ""' 2>/dev/null || true)
+          echo "last_tag=$LAST_TAG published_at=$LAST_AT"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "$LAST_TAG" ]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+          if [ -n "$LAST_AT" ]; then
+            AGE_SEC=$(python3 -c "from datetime import datetime, timezone; t=datetime.fromisoformat('${LAST_AT}'.replace('Z','+00:00')); print(int((datetime.now(timezone.utc)-t).total_seconds()))")
+            echo "hours_since_last=$((AGE_SEC / 3600))"
+            if [ "$AGE_SEC" -lt 72000 ]; then
+              echo "Last release was less than 20 hours ago — skipping to keep releases at most once per day."
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
           if git diff --quiet "$LAST_TAG"..HEAD -- launcher/ launcher-kara/ launcher-mantis/; then
             echo "No changes in launcher/, launcher-kara/, or launcher-mantis/ since $LAST_TAG — skipping release."

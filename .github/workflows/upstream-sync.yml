@@ -92,6 +92,6 @@ jobs:
 
   release:
     needs: sync
-    if: needs.sync.outputs.launcher_changed == 'true'
+    if: always() && needs.sync.result == 'success'
     uses: ./.github/workflows/release.yml
     secrets: inherit
