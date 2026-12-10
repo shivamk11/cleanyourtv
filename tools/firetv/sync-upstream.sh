@@ -15,6 +15,7 @@
 #   --branch <name>   Upstream git branch name (default: main)
 #   --audit           Only audit upstream changes (no modifications)
 #   --no-build        Skip rebuilding APKs after synchronization
+#   --skip-workflows  Exclude .github/workflows/ changes from merge (for GitHub Actions GITHUB_TOKEN)
 #   --push            Push synchronized branch to fork (myfork)
 #   -h, --help        Show this help message
 # ==============================================================================
@@ -29,6 +30,7 @@ BRANCH="main"
 DO_BUILD=1
 DO_PUSH=0
 AUDIT_ONLY=0
+SKIP_WORKFLOWS=0
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -48,12 +50,16 @@ while [[ $# -gt 0 ]]; do
             DO_BUILD=0
             shift
             ;;
+        --skip-workflows)
+            SKIP_WORKFLOWS=1
+            shift
+            ;;
         --push)
             DO_PUSH=1
             shift
             ;;
         -h|--help)
-            sed -n '2,19p' "$0" | sed 's/^# //'
+            sed -n '2,20p' "$0" | sed 's/^# //'
             exit 0
             ;;
         *)
@@ -101,12 +107,31 @@ fi
 echo -e "\n[2/5] Merging upstream $REMOTE/$BRANCH..."
 # Because Fire TV files live in isolated directories (launcher-kara, launcher-mantis, tools/firetv),
 # standard merges execute cleanly without conflicts.
-if [ "$LOCAL_HEAD" != "$UPSTREAM_HEAD" ]; then
-    git merge "$REMOTE/$BRANCH" --no-edit -m "merge: sync upstream cleanyourtv ($REMOTE/$BRANCH)" || {
-        echo "Merge conflict encountered. Please resolve conflicts and re-run." >&2
-        exit 1
-    }
+COMMITS_BEHIND=$(git rev-list --count HEAD.."$REMOTE/$BRANCH")
+if [ "$COMMITS_BEHIND" -gt 0 ]; then
+    if [ "$SKIP_WORKFLOWS" -eq 1 ]; then
+        git merge "$REMOTE/$BRANCH" --no-ff --no-commit || {
+            echo "Merge conflict encountered. Please resolve conflicts and re-run." >&2
+            exit 1
+        }
+        if ! git diff --cached --quiet -- .github/workflows/ || [ -n "$(git status --porcelain -- .github/workflows/)" ]; then
+            echo "  [notice] Preserving local .github/workflows/ (GITHUB_TOKEN cannot push workflow changes)."
+            git reset HEAD -- .github/workflows/ >/dev/null 2>&1 || true
+            git checkout -- .github/workflows/ >/dev/null 2>&1 || true
+            git clean -fd -- .github/workflows/ >/dev/null 2>&1 || true
+        fi
+        if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+            git commit --no-edit -m "merge: sync upstream cleanyourtv ($REMOTE/$BRANCH)"
+        fi
+    else
+        git merge "$REMOTE/$BRANCH" --no-edit -m "merge: sync upstream cleanyourtv ($REMOTE/$BRANCH)" || {
+            echo "Merge conflict encountered. Please resolve conflicts and re-run." >&2
+            exit 1
+        }
+    fi
     echo "Merged upstream commits successfully."
+else
+    echo "Already up-to-date with $REMOTE/$BRANCH."
 fi
 
 # 3. Propagate launcher changes to Fire TV targets
