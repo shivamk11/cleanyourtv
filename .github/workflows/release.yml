@@ -15,6 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Check for meaningful launcher changes and 20h cooldown
@@ -122,10 +123,29 @@ jobs:
             echo "- \`CleanYourTV-v${VER}.apk\` — Standard Android TV / Google TV / Jio STB"
             echo "- \`CleanYourTV-Kara-FireOS7.apk\` — Fire TV Stick 4K Max / Fire OS 7"
             echo "- \`CleanYourTV-Mantis-FireOS6.apk\` — Fire TV Stick 4K / Fire OS 6"
-            if [ -n "$LAST_TAG" ]; then
-              echo ""
-              echo "### Launcher changes since \`${LAST_TAG}\`"
-              git log --no-merges --oneline "${LAST_TAG}..HEAD" -- launcher/ launcher-kara/ launcher-mantis/ | head -n 30
+            echo ""
+            echo "### Changelog"
+            if [ -n "$LAST_TAG" ] && git rev-parse -q --verify "refs/tags/${LAST_TAG}" >/dev/null; then
+              LAUNCHER_LOG=$(git log --no-merges --grep='^chore(sync):' --invert-grep --format="- %s (\`%h\`)" "${LAST_TAG}..HEAD" -- launcher/ launcher-kara/ launcher-mantis/ | head -n 40)
+              FIRETV_LOG=$(git log --no-merges --grep='^chore(sync):' --invert-grep --format="- %s (\`%h\`)" "${LAST_TAG}..HEAD" -- tools/firetv/ | head -n 20)
+              if [ -n "$LAUNCHER_LOG" ]; then
+                echo "#### Launcher Updates (since \`${LAST_TAG}\`)"
+                echo "$LAUNCHER_LOG"
+                echo ""
+              fi
+              if [ -n "$FIRETV_LOG" ]; then
+                echo "#### Fire TV Tooling & Debloat Updates (since \`${LAST_TAG}\`)"
+                echo "$FIRETV_LOG"
+                echo ""
+              fi
+              if [ -z "$LAUNCHER_LOG" ] && [ -z "$FIRETV_LOG" ]; then
+                echo "- Rebuilt from \`${SHORT_SHA}\` (no launcher or Fire TV source changes since \`${LAST_TAG}\`)."
+                echo ""
+              fi
+              echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/${LAST_TAG}...${TAG}"
+            else
+              echo "#### Recent Launcher Commits"
+              git log --no-merges --grep='^chore(sync):' --invert-grep --format="- %s (\`%h\`)" -n 20 -- launcher/ launcher-kara/ launcher-mantis/
             fi
           } > dist/notes.md
 
