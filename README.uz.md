@@ -349,10 +349,10 @@ oʻchiradi va hamma narsani qaytara oladi:
 
 | Ilova | Uchun | Muallif |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows va Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Android telefon | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Android telefon, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac va Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Bu ilovalar mustaqil loyihalar; CleanYourTV yoki uning taʼminotchisi bilan bogʻliq emas va ular tomonidan
 maʼqullanmagan. Har biri oʻz litsenziyasi bilan, boricha taqdim etiladi. Ilova muammolarini shu ilovaning
@@ -479,7 +479,7 @@ birinchi toʻrt kunda 200 dan ortiq hissa qoʻshuvchidan 170 dan ortiq TV modeli
 deb ataldi; eski havolalar ishlaydi.
 
 Ikki hafta oʻtib, 19–25 oktabr haftasida GitHub ning 1-oʻrindagi trend ombori boʻldi; 46 mingdan ortiq yulduz,
-5,7 ming fork, 14 kunda 1,4 million koʻrish va 260 ming klon. 20-noyabr holatiga 59 ming yulduz va 7,8 ming fork. Roʻyxatlar endi 542 TV modelini va 148 brendni
+5,7 ming fork, 14 kunda 1,4 million koʻrish va 260 ming klon. 20-noyabr holatiga 59 ming yulduz va 7,8 ming fork. Roʻyxatlar endi 548 TV modelini va 149 brendni
 qamrab oladi. Matbuotdagi aks: 621 maqola (59 mamlakatdan) va YouTube hamda Bilibili da 944 video, hammasi
 [docs/PRESS.md](docs/PRESS.md) da (raqamlar 2026-yil 6-dekabr holatiga).
 
@@ -493,7 +493,7 @@ Kodlash agenti orqali hissa qoʻshyapsizmi? [AGENTS.md](AGENTS.md) unga xuddi sh
 |---|---|
 | **Televizoringizning tozalash roʻyxati** | Eng foydalisi: shu modelga ega keyingi kishi kashfiyotni oʻtkazib yuboradi. |
 | **Launcher va prompt** | Launcher yaxshilanishlari va promptning aniqroq ifodalanishi ham mamnuniyat bilan qabul qilinadi. |
-| **Ustiga biror narsa qildingizmi?** | Launcher, port, mavzu: [SHOWCASE.md](SHOWCASE.md) ga qoʻshing; u yerda bosh ekranlar, fork lar, qoʻshimchalar, vositalar va boshqa platformalar boʻyicha tartiblangan, TV brendi boʻyicha indekslangan 301 ta loyiha allaqachon yashaydi. |
+| **Ustiga biror narsa qildingizmi?** | Launcher, port, mavzu: [SHOWCASE.md](SHOWCASE.md) ga qoʻshing; u yerda bosh ekranlar, fork lar, qoʻshimchalar, vositalar va boshqa platformalar boʻyicha tartiblangan, TV brendi boʻyicha indekslangan 304 ta loyiha allaqachon yashaydi. |
 
 Ishlari bu omborda joylashgan odamlar:
 

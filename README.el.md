@@ -416,10 +416,10 @@ TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/check.py examples/<your tv>/
 
 | Εφαρμογή | Για | Από |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Κινητό Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows και Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Κινητό Android | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Κινητό Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Κινητό Android, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac και Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Οι εφαρμογές αυτές είναι ανεξάρτητα έργα, δεν συνδέονται με το CleanYourTV ή τον συντηρητή του ούτε έχουν την
 έγκρισή τους, και η καθεμία παρέχεται «ως έχει» με τη δική της άδεια χρήσης. Αναφέρετε τα προβλήματα μιας εφαρμογής
@@ -551,7 +551,7 @@ tv-vibehack μέχρι τις 19 του μήνα· οι παλιοί σύνδε�
 
 Δύο εβδομάδες αργότερα ήταν το Νο 1 αποθετήριο στις τάσεις του GitHub για την εβδομάδα 19–25 Οκτωβρίου, με πάνω από
 46.000 αστέρια και 5.700 forks, καθώς και 1,4 εκατομμύρια προβολές και 260.000 κλώνους σε 14 ημέρες. Έως τις
-20 Νοεμβρίου είχε 59.000 αστέρια και 7.800 forks. Οι λίστες καλύπτουν πλέον 542 μοντέλα τηλεοράσεων από 148 μάρκες.
+20 Νοεμβρίου είχε 59.000 αστέρια και 7.800 forks. Οι λίστες καλύπτουν πλέον 548 μοντέλα τηλεοράσεων από 149 μάρκες.
 Η δημοσιογραφική κάλυψη: 621 άρθρα από 59 χώρες και 944 βίντεο στο YouTube και στο Bilibili, όλα στο
 [docs/PRESS.md](docs/PRESS.md) (στοιχεία έως τις 6 Δεκεμβρίου 2026).
 
@@ -565,7 +565,7 @@ tv-vibehack μέχρι τις 19 του μήνα· οι παλιοί σύνδε�
 |---|---|
 | **Η λίστα απενεργοποίησης της τηλεόρασής σας** | Η πιο χρήσιμη: ο επόμενος με το ίδιο μοντέλο παραλείπει τον εντοπισμό. |
 | **Launcher και prompt** | Βελτιώσεις στον launcher και πιο εύστοχη διατύπωση του prompt είναι επίσης ευπρόσδεκτες. |
-| **Φτιάξατε κάτι πάνω σε αυτό;** | Έναν launcher, μια μεταφορά σε άλλη πλατφόρμα, ένα θέμα: προσθέστε το στο [SHOWCASE.md](SHOWCASE.md), όπου βρίσκονται ήδη 301 έργα, ταξινομημένα σε αρχικές οθόνες, forks, πρόσθετα, εργαλεία και άλλες πλατφόρμες, με ευρετήριο ανά μάρκα τηλεόρασης. |
+| **Φτιάξατε κάτι πάνω σε αυτό;** | Έναν launcher, μια μεταφορά σε άλλη πλατφόρμα, ένα θέμα: προσθέστε το στο [SHOWCASE.md](SHOWCASE.md), όπου βρίσκονται ήδη 304 έργα, ταξινομημένα σε αρχικές οθόνες, forks, πρόσθετα, εργαλεία και άλλες πλατφόρμες, με ευρετήριο ανά μάρκα τηλεόρασης. |
 
 Οι άνθρωποι των οποίων η δουλειά βρίσκεται σε αυτό το αποθετήριο:
 
