@@ -155,12 +155,29 @@ def patch_mantis_gradle(gradle_path):
     with open(gradle_path, "w", encoding="utf-8") as f:
         f.write(content)
 
+def sync_gradle_files(src_root, dst_root):
+    """Sync Gradle build configuration files from upstream launcher before patching."""
+    for rel in (
+        os.path.join("app", "build.gradle"),
+        os.path.join("app", "proguard-rules.pro"),
+        os.path.join("app", "lint.xml"),
+        "build.gradle",
+        "gradle.properties",
+        "settings.gradle",
+    ):
+        src_file = os.path.join(src_root, rel)
+        dst_file = os.path.join(dst_root, rel)
+        if os.path.exists(src_file):
+            os.makedirs(os.path.dirname(dst_file), exist_ok=True)
+            shutil.copy2(src_file, dst_file)
+
 def main():
     print("==> Syncing upstream launcher source to launcher-kara...")
     sync_tree(
         os.path.join(SRC_LAUNCHER, "app", "src", "main"),
         os.path.join(KARA_LAUNCHER, "app", "src", "main")
     )
+    sync_gradle_files(SRC_LAUNCHER, KARA_LAUNCHER)
     patch_config_xml(os.path.join(KARA_LAUNCHER, "app", "src", "main", "res", "values", "config.xml"))
     patch_main_activity(os.path.join(KARA_LAUNCHER, "app", "src", "main", "java", "com", "gathin", "tvhome", "MainActivity.java"), is_mantis=False)
     patch_kara_gradle(os.path.join(KARA_LAUNCHER, "app", "build.gradle"))
@@ -171,6 +188,7 @@ def main():
         os.path.join(SRC_LAUNCHER, "app", "src", "main"),
         os.path.join(MANTIS_LAUNCHER, "app", "src", "main")
     )
+    sync_gradle_files(SRC_LAUNCHER, MANTIS_LAUNCHER)
     patch_config_xml(os.path.join(MANTIS_LAUNCHER, "app", "src", "main", "res", "values", "config.xml"))
     patch_main_activity(os.path.join(MANTIS_LAUNCHER, "app", "src", "main", "java", "com", "gathin", "tvhome", "MainActivity.java"), is_mantis=True)
     patch_mantis_gradle(os.path.join(MANTIS_LAUNCHER, "app", "build.gradle"))
