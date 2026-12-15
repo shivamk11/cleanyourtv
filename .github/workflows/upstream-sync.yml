@@ -47,6 +47,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Configure Git
         run: |
           git config user.name "github-actions[bot]"
@@ -59,7 +62,11 @@ jobs:
           if [ "${{ github.event.inputs.build_apks }}" = "false" ]; then
             BUILD_FLAG="--no-build"
           fi
-          ./tools/firetv/sync-upstream.sh --remote upstream --branch main --skip-workflows $BUILD_FLAG
+          ./tools/firetv/sync-upstream.sh --remote upstream --branch main --skip-workflows $BUILD_FLAG || {
+            echo "Sync failed (possibly transient Maven/network rate limit); retrying once in 15s..."
+            sleep 15
+            ./tools/firetv/sync-upstream.sh --remote upstream --branch main --skip-workflows $BUILD_FLAG
+          }
 
       - name: Check for changes
         id: git_status
