@@ -81,7 +81,7 @@ echo "====================================================================="
 echo -e "\n[1/5] Fetching upstream updates from $REMOTE..."
 if ! git remote get-url "$REMOTE" >/dev/null 2>&1; then
     echo "Remote '$REMOTE' not found. Adding upstream: https://github.com/Gathin23/cleanyourtv.git"
-    git remote add origin https://github.com/Gathin23/cleanyourtv.git
+    git remote add "$REMOTE" https://github.com/Gathin23/cleanyourtv.git
 fi
 git fetch "$REMOTE" "$BRANCH" --tags
 

@@ -104,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VER=$(sed -n "s/.*versionName[[:space:]]*'\([^']*\)'.*/\1/p" launcher/app/build.gradle | head -n 1)
+          VER=$(sed -n "s/.*versionName[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" launcher/app/build.gradle | head -n 1)
           SHORT_SHA=$(git rev-parse --short=7 HEAD)
           TAG="v${VER}"
           if gh release view "$TAG" >/dev/null 2>&1; then
